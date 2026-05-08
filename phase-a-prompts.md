@@ -20,6 +20,8 @@ Cover:
 
 Do NOT include: file-by-file inventories, line counts, code-style critique, recommendations.
 
+Cite at least one `file:line` anchor per layer or module boundary so a reader can jump in.
+
 Output a markdown section ready to drop under "**Architecture:**" in a larger document. No outer headings.
 ```
 
@@ -30,7 +32,7 @@ Output a markdown section ready to drop under "**Architecture:**" in a larger do
 ```
 Identify the 3–5 dominant logic flows in the repo at {{REPO_ROOT}}. Report under 300 words.
 
-A "logic flow" is an end-to-end trace of how a request, command, or event becomes an effect. For example: "HTTP POST /orders → OrderController.create → OrderService.place → OrderRepository.save → OutboxPublisher → orders.placed event".
+A "logic flow" is the *internal* traversal a request/command/event takes after it enters the system. Focus on what the system does between the entry point and the side effect, not on the entry point itself (User Journeys covers entry points). For example: given the entry point "POST /orders", the logic flow is "OrderController.create → OrderService.place → OrderRepository.save → OutboxPublisher → orders.placed event" — start at the first internal handler, not at the HTTP verb.
 
 For each flow:
 - Give it a short name (≤ 5 words).
@@ -39,6 +41,8 @@ For each flow:
 - One sentence on the flow's purpose.
 
 Pick flows by frequency / centrality, not novelty. The goal is to give a reviewer a map of what the system mostly does.
+
+Do NOT include: surface-level descriptions (covered by User Journeys), architecture-layer commentary (covered by Architecture), or glossary terms (covered by Design Concepts).
 
 Output a markdown section ready to drop under "**Principal logic flows:**" in a larger document. No outer headings.
 ```
@@ -62,6 +66,8 @@ Group by surface type. Skip trivial ones (health checks, debug endpoints).
 
 If a surface type does not exist in this repo, omit it — do not pad.
 
+Do NOT include internal call traces (covered by Logic Flows). For each entry point, describe the surface and the externally observable effect — not the internal sequence.
+
 Output a markdown section ready to drop under "**User journeys:**" in a larger document. No outer headings.
 ```
 
@@ -81,6 +87,8 @@ For each term:
 
 Aim for 6–12 terms. Skip well-known programming concepts (class, function, repository pattern). Skip terms that are only mentioned once.
 
+If the repo has fewer than 6 non-obvious terms, list only what exists — do not pad.
+
 Output a markdown section ready to drop under "**Design concepts:**" in a larger document. No outer headings.
 ```
 
@@ -89,6 +97,8 @@ Output a markdown section ready to drop under "**Design concepts:**" in a larger
 ## Stitching
 
 After all four agents return, SKILL.md assembles the Phase A artifact in this order:
+
+Substitute each `<Agent N output>` placeholder below with the corresponding agent's prose. The agent's output is plain markdown content (no headings); the `## ` heading shown is supplied here at stitch time.
 
 ```
 # Repo Comprehension — <repo name> @ <base-sha>
