@@ -23,9 +23,9 @@ A hypothetical repo `acme/orders-svc` (Go, hexagonal-ish layout). The PR adds an
 **Architecture:** Hexagonal-ish Go service. Transport (`internal/http`) → application (`internal/app`) → domain (`internal/domain`) → infra (`internal/infra`). Wire-style DI in `cmd/orders-svc/main.go`. PostgreSQL via `pgx`, no ORM.
 
 **Principal logic flows:**
-- *Place order:* `app.PlaceOrder` → `domain.Order.Validate` → `OrderRepo.Save` → outbox publish (`internal/app/place_order.go:18`).
-- *Cancel order:* `app.CancelOrder` → `OrderRepo.Update` → outbox publish (`internal/app/cancel_order.go:12`).
-- *Outbox drain:* `outbox.Pop` → Kafka publish → `outbox.Ack` (`internal/infra/outbox/worker.go:21`).
+- *Place order:* `OrderHandler.Create` → `app.PlaceOrder` → `domain.Order.Validate` → `OrderRepo.Save` → outbox publish (`internal/http/orders.go:42`, `internal/app/place_order.go:18`).
+- *Cancel order:* `OrderHandler.Cancel` → `app.CancelOrder` → `OrderRepo.Update` → outbox publish (`internal/http/orders.go:88`, `internal/app/cancel_order.go:12`).
+- *Outbox drain:* `OutboxWorker.Tick` → `outbox.Pop` → Kafka publish → `outbox.Ack` (`internal/infra/outbox/worker.go:21`).
 
 **User journeys:**
 - `POST /orders` — end-user-facing; creates an order and emits `orders.placed` (`internal/http/orders.go:42`).

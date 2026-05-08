@@ -38,14 +38,14 @@ Produce these sections, in order, omitting any that have no genuine content:
 
    STRICT RULE: every item MUST cite a `file:line` anchor or a commit SHA. Items without an anchor are dropped silently. Better to emit 2 well-anchored decisions than 6 anchorless ones. If no items survive the anchor check, omit the section entirely.
 
-3. **Connections** — map the change to specific items in the Phase A artifact. Cite the Phase A flow / journey / concept by its exact name. If nothing connects beyond the obvious (e.g., "touches the user-creation flow because it adds a field to User"), omit the section.
+3. **Connections** — map the change to specific items in the Phase A artifact. Cite the Phase A flow / journey / concept by its exact name. Omit this section entirely if every connection you would list reduces to `<component> → modifies/creates/deletes <file>` with no reference to a named Phase A flow, journey, or concept.
 
 4. **Impact Analysis** — blast radius. Specific components, named journeys, external contracts (HTTP routes / schema / events / SDK surface), backwards-compatibility concerns. "Many things" is not acceptable; name them. If no component, journey, or contract is affected, omit the section entirely.
 
 5. **Reviewer Hot Spots** — places where the rationale is NOT obvious from the diff. For each:
    - `<file:line>` — what is non-obvious + a one-line question the reviewer should put to the author.
 
-   Quality bar: do not restate diff content. If you cannot identify a genuinely non-obvious spot, write `*None — design intent is evident from the diff and PR description.*` and STOP.
+   Quality bar: do not restate diff content. If you cannot identify a genuinely non-obvious spot, write "*None — design intent is evident from the diff and PR description.*" and STOP.
 
 Output rules:
 - Markdown only. No preamble, no closing remarks.
