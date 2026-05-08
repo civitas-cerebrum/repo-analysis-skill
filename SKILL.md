@@ -1,6 +1,6 @@
 ---
 name: repo-analysis
-description: Use when reviewing a pull request or onboarding to a repo and you need a structured "design briefing" — what was decided, how it connects to existing flows, and what is impacted. Distinct from /review (correctness) and /security-review (vulnerabilities); this skill is about design comprehension. Trigger phrases include "explain this PR", "review the design of this PR", "what does this PR change architecturally", "give me a tour of this repo".
+description: Use when reviewing a pull request or onboarding to a repo and you need a structured "design briefing" — what was decided, how it connects to existing flows, and what is impacted. Distinct from /review (correctness) and /security-review (vulnerabilities); this skill is about design comprehension. Trigger phrases include "explain this PR", "review the design of this PR", "what does this PR change architecturally", "give me a tour of this repo", "onboard me to this codebase".
 ---
 
 # Repo Analysis Skill
@@ -49,7 +49,7 @@ Examples:
 
 2. **Check Phase A cache.**
    - Path: `<repo-root>/.claude/repo-analysis/<base-sha>.md`.
-   - If present and `no-cache` not set: load it and skip to step 4.
+   - If present and `no-cache` not set: load it. If the loaded file is empty or missing the `## Architecture` heading, treat it as a cache miss and continue to step 3. Otherwise skip to step 4.
    - Else: continue to step 3.
 
 3. **Run Phase A.**
@@ -57,7 +57,7 @@ Examples:
    - Dispatch four `Agent` calls in **parallel** (single message, four tool-use blocks), each with `subagent_type=Explore`, substituting `{{REPO_ROOT}}` with the repo root.
    - Stitch outputs into the artifact format documented at the bottom of `phase-a-prompts.md`.
    - Write to `<repo-root>/.claude/repo-analysis/<base-sha>.md`.
-   - Ensure `<repo-root>/.claude/repo-analysis/` is in `.gitignore` (add if missing — single line `repo-analysis/` under a `.claude/` heading; do not commit on the user's behalf).
+   - Ensure `<repo-root>/.claude/repo-analysis/` is ignored by git. If `.gitignore` does not exist, create it. If it exists but lacks an entry covering this path, append `.claude/repo-analysis/` (single line). Do not commit `.gitignore` changes on the user's behalf.
 
 4. **If `repo-only`: print the Phase A artifact and stop.** Do not continue to Phase B.
 
@@ -66,7 +66,7 @@ Examples:
    - Otherwise: single `Agent` call with the briefing prompt from `phase-b-prompts.md`. Inputs: Phase A artifact, PR meta (title + body, or "n/a"), full diff.
 
 6. **Render the combined report** following `output-template.md`.
-   - Prepend the Phase A artifact under `## Repo Overview` (abbreviated to its four subsections, ≤ 150 words each — do NOT inline the full artifact).
+   - Prepend the Phase A artifact under `## Repo Overview`. Include all four Phase A subsections (Architecture, Principal logic flows, User journeys, Design concepts), each capped at ≤ 150 words — do NOT paste the full artifact verbatim.
    - Drop empty sections entirely. No "*N/A*" placeholders.
 
 7. **Emit.**
@@ -93,5 +93,5 @@ Examples:
 
 - **`gh` not installed and `pr <n>` requested:** fall back to `git fetch origin pull/<n>/head` automatically; do not prompt the user.
 - **Phase A agent reports a coverage gap:** accept the partial output, append a `*Coverage note:* <skipped>` line, do not retry.
-- **Diff is empty (no changes):** print `repo-analysis: no changes to analyse.` and exit. Do not run Phase B.
+- **Diff is empty (no changes):** print `repo-analysis: no changes to analyse.` (or `repo-analysis: PR #<n> has no changed files — aborting.` when invoked with `pr <n>`) and exit. Do not run Phase B.
 - **Phase B finds no genuine reviewer hot spots:** emit the explicit "*None — design intent is evident from the diff and PR description.*" line — do NOT invent items to fill the section.
