@@ -30,9 +30,10 @@ A hypothetical repo `acme/orders-svc` (Go, hexagonal-ish layout). The PR adds an
 **User journeys:**
 - `POST /orders` — end-user-facing; creates an order and emits `orders.placed` (`internal/http/orders.go:42`).
 - `POST /orders/:id/cancel` — end-user-facing; transitions to cancelled and emits `orders.cancelled` (`internal/http/orders.go:88`).
-- *outbox-drainer* — scheduled cron worker; publishes pending outbox rows (`internal/infra/outbox/worker.go:21`).
+- *outbox-drainer* — scheduled cron worker; publishes pending outbox rows (registered at `cmd/orders-svc/main.go:62`).
 
 **Design concepts:**
+- **Idempotency record** — durable per-request marker that lets retried requests return the original response instead of producing duplicate effects (`internal/infra/idempotency/store.go:8`).
 - **Outbox** — durable buffer of events written transactionally with state changes; drained asynchronously (`internal/infra/outbox/store.go:14`).
 - **Tenant** — every order is scoped by `TenantID`; queries that omit it are forbidden by repo-level lint (`internal/domain/tenant.go:8`).
 
@@ -49,8 +50,8 @@ Adds an idempotency key to `POST /orders` so the API gateway can retry without c
   *Alternatives considered:* 409 with a `Location` header — rejected because the gateway treats 409 as a hard failure.
 
 ## Connections
-- Touches the *Place order* flow at the transport boundary; domain layer is unchanged.
-- Introduces a new concept **Idempotency record** orthogonal to the existing **Outbox** concept.
+- **Idempotency middleware** → touches flow *Place order* at the transport boundary (`internal/http/orders.go:42`); domain layer is unchanged.
+- **Idempotency middleware** → introduces concept **Idempotency record**, orthogonal to existing concept **Outbox**.
 
 ## Impact Analysis
 - New table `idempotency_records` (migration `migrations/0042_idempotency.sql`); requires deploy ordering with the schema migrator.
