@@ -36,11 +36,11 @@ Produce these sections, in order, omitting any that have no genuine content:
      *Rationale:* inferred from <file:line> or commit <sha>.
      *Alternatives considered:* one or two plausible options not taken.
 
-   STRICT RULE: every item MUST cite a `file:line` anchor or a commit SHA. Items without an anchor are dropped silently. Better to emit 2 well-anchored decisions than 6 anchorless ones.
+   STRICT RULE: every item MUST cite a `file:line` anchor or a commit SHA. Items without an anchor are dropped silently. Better to emit 2 well-anchored decisions than 6 anchorless ones. If no items survive the anchor check, omit the section entirely.
 
 3. **Connections** — map the change to specific items in the Phase A artifact. Cite the Phase A flow / journey / concept by its exact name. If nothing connects beyond the obvious (e.g., "touches the user-creation flow because it adds a field to User"), omit the section.
 
-4. **Impact Analysis** — blast radius. Specific components, named journeys, external contracts (HTTP routes / schema / events / SDK surface), backwards-compatibility concerns. "Many things" is not acceptable; name them.
+4. **Impact Analysis** — blast radius. Specific components, named journeys, external contracts (HTTP routes / schema / events / SDK surface), backwards-compatibility concerns. "Many things" is not acceptable; name them. If no component, journey, or contract is affected, omit the section entirely.
 
 5. **Reviewer Hot Spots** — places where the rationale is NOT obvious from the diff. For each:
    - `<file:line>` — what is non-obvious + a one-line question the reviewer should put to the author.
@@ -61,7 +61,11 @@ Output rules:
 For diffs with >30 changed files, dispatch parallel `Agent` calls — one per coherent slice — using this slicing rule: split by top-level directory, capping at 4 slices. Then run a synthesis pass with this prompt:
 
 ```
-Synthesise the following per-slice design briefings into a single briefing for the whole PR. Follow output-template.md section structure exactly. Deduplicate decisions and impacts across slices. Keep the briefing scaled to PR size — do not produce 4× the content because there were 4 slices.
+Synthesise the following per-slice design briefings into a single briefing for the whole PR. Follow output-template.md section structure exactly. Deduplicate decisions and impacts across slices. Keep the briefing scaled to PR size — do not produce 4× the content because there were 4 slices. Use <phase-a> as the canonical reference when reconciling connection names that diverge across slices.
+
+<phase-a>
+{{phase-a artifact}}
+</phase-a>
 
 <slice-briefings>
 {{concatenated slice briefings}}
