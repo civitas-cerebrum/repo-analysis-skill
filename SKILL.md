@@ -74,6 +74,7 @@ Examples:
    - Dispatch four `Agent` calls in **parallel** (single message, four tool-use blocks), each with `subagent_type=Explore`, substituting `{{REPO_ROOT}}` with the repo root and `{{SHAPE_NOTE}}` with the shape note from step 2.5.
    - Each agent's prompt requires a `<files-explored>...</files-explored>` trailer (one path per line, repo-relative). Strip the trailer from each agent's output before stitching the artifact body — the trailer is for accountability, not the report.
    - Stitch the four section bodies into the artifact format documented at the bottom of `phase-a-prompts.md`.
+   - **Prepend a `## In a Nutshell` block** (3–5 bullets, ≤ 80 words) before the four sections, synthesised by the orchestrator from the agent outputs — shape + dominant flow/journey + defining concept + one "where to look first" pointer. No `file:line` anchors in the nutshell. Skip when the four sections together are under ~150 words.
 
 3.5. **Soft coverage check (advisory).**
    - Re-list the first-class axes from step 2.5. For each, search the four agent outputs for at least one mention by name.
@@ -95,7 +96,8 @@ Examples:
    - Otherwise: single `Agent` call with the briefing prompt from `phase-b-prompts.md`. Inputs: Phase A artifact, PR meta (title + body, or "n/a"), full diff.
 
 6. **Render the combined report** following `output-template.md`.
-   - Prepend the Phase A artifact under `## Repo Overview`. Include all four Phase A subsections (Architecture, Principal logic flows, User journeys, Design concepts), each capped at ≤ 150 words — do NOT paste the full artifact verbatim.
+   - The PR-briefing `## In a Nutshell` (produced by Phase B) goes FIRST, immediately after the metadata blockquote and BEFORE `## Repo Overview`. Do not surface the Phase A artifact's own nutshell here — the briefing's nutshell supersedes it for PR mode (the Phase A nutshell is preserved on disk in the cached artifact).
+   - Then prepend the Phase A artifact under `## Repo Overview`. Include all four Phase A subsections (Architecture, Principal logic flows, User journeys, Design concepts), each capped at ≤ 150 words — do NOT paste the full artifact verbatim.
    - Drop empty sections entirely. No "*N/A*" placeholders.
 
 7. **Emit.**

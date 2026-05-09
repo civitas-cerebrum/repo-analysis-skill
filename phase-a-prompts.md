@@ -181,9 +181,14 @@ After all four agents return, SKILL.md assembles the Phase A artifact in this or
 
 Substitute each `<Agent N output>` placeholder below with the corresponding agent's prose. The agent's output is plain markdown content (no headings); the `## ` heading shown is supplied here at stitch time.
 
+The orchestrator (NOT one of the four agents) writes the `## In a Nutshell` block AFTER reading all four agent outputs — it is a synthesis of them, not a fifth agent. 3–5 bullets, ≤ 80 words: shape (one phrase from the shape note), the dominant flow or journey by name, the defining design concept, and one "where to look first" pointer. No `file:line` anchors in the nutshell; the four sections carry them. Skip the nutshell only if the four sections together are under ~150 words (very small repos).
+
 ```
 # Repo Comprehension — <repo name> @ <base-sha>
 *Generated <date>. This is a map, not documentation; coverage is summary-grade.*
+
+## In a Nutshell
+<orchestrator-written, 3–5 bullets, ≤ 80 words>
 
 ## Architecture
 <Agent 1 output>

@@ -115,7 +115,9 @@ You are the synthesis agent for a Phase C deep-dive of {{REPO_ROOT}} ({{SCOPE_LA
 
 ## What to produce
 
-A single markdown document under {{SCOPE_LABEL}} of total ≤ 2500 words. Structure depends on scope:
+A single markdown document under {{SCOPE_LABEL}} of total ≤ 2500 words. Lead with `## In a Nutshell` (3–5 bullets, ≤ 80 words): what this scope does in one breath, the load-bearing seams, and the most consequential invariant or failure mode. Write the nutshell LAST, place it FIRST. No `file:line` anchors in the nutshell — the body carries them.
+
+Then the body. Structure depends on scope:
 
 **Scoped deep-dive (`deep-dive <slug>`):** use the seven-section structure: **Purpose · Surface · Internals · State · Invariants · Failure modes · Where to look**. Default rough split: Purpose 100 / Surface 200 / Internals 600 / State 300 / Invariants 300 / Failure modes 500 / Where to look 500. Cite `file:line` everywhere; the agent summaries already carry these — propagate them.
 
