@@ -71,7 +71,7 @@ Examples:
 
 3. **Run Phase A.**
    - Read `phase-a-prompts.md` for the four prompts.
-   - Dispatch four `Agent` calls in **parallel** (single message, four tool-use blocks), each with `subagent_type=Explore`, substituting `{{REPO_ROOT}}` with the repo root and `{{SHAPE_NOTE}}` with the shape note from step 2.5.
+   - Dispatch four `Agent` calls in **parallel** (single message, four tool-use blocks), each with `subagent_type=Explore`, substituting `{{REPO_ROOT}}` with the repo root, `{{SHAPE_NOTE}}` with the shape note from step 2.5, and `{{INTUITIVE_BLOCK}}` with the intuitive block (see **Intuitive block** below).
    - Each agent's prompt requires a `<files-explored>...</files-explored>` trailer (one path per line, repo-relative). Strip the trailer from each agent's output before stitching the artifact body — the trailer is for accountability, not the report.
    - Stitch the four section bodies into the artifact format documented at the bottom of `phase-a-prompts.md`.
    - **Prepend a `## In a Nutshell` block** (3–5 bullets, ≤ 80 words) before the four sections, synthesised by the orchestrator from the agent outputs — shape + dominant flow/journey + defining concept + one "where to look first" pointer. No `file:line` anchors in the nutshell. Skip when the four sections together are under ~150 words.
@@ -94,6 +94,7 @@ Examples:
 5. **Run Phase B.**
    - If diff has > 30 changed files: dispatch the large-PR slice-and-synthesise flow from `phase-b-prompts.md`. Slice by top-level directory, cap at 4 slices.
    - Otherwise: single `Agent` call with the briefing prompt from `phase-b-prompts.md`. Inputs: Phase A artifact, PR meta (title + body, or "n/a"), full diff.
+   - Substitute `{{INTUITIVE_BLOCK}}` in the briefing prompt (and in the large-PR synthesis prompt) with the intuitive block (see **Intuitive block** below).
 
 6. **Render the combined report** following `output-template.md`.
    - The PR-briefing `## In a Nutshell` (produced by Phase B) goes FIRST, immediately after the metadata blockquote and BEFORE `## Repo Overview`. Do not surface the Phase A artifact's own nutshell here — the briefing's nutshell supersedes it for PR mode (the Phase A nutshell is preserved on disk in the cached artifact).
@@ -140,6 +141,7 @@ Examples:
      - `{{PLAN_PATH}}` — the fleet plan path
      - `{{AGENT_SUMMARY_PATHS}}` — newline-separated absolute paths to all `agent-<n>.md` files
      - `{{SYNTHESIS_OUTPUT_PATH}}` — `<repo-root>/.claude/repo-analysis/deep-dive/<sha>__<slug>.md`
+     - `{{INTUITIVE_BLOCK}}` — the intuitive block (see **Intuitive block** below).
 
    8.6. **Hook-enforced write of the synthesis.**
    - The synthesis agent writes to `{{SYNTHESIS_OUTPUT_PATH}}`. The `deep-dive-fleet-coverage-gate.sh` PreToolUse:Write hook validates that every file in the fleet plan appears in some agent summary's `<files-read>` block before allowing the write.
@@ -163,6 +165,24 @@ Examples:
 - **Phase A is summary-grade.** It is a map, not documentation. Mark its age (date + base SHA) when reusing from cache.
 - **Cache invalidation is automatic on base-SHA change.** Manual invalidation only via `no-cache`.
 - **Parallel agents save wall-clock time, not work.** Phase A's four agents run in parallel because they look at orthogonal concerns; do not serialise them.
+
+## Intuitive block
+
+The orchestrator always substitutes `{{INTUITIVE_BLOCK}}` (in each Phase A agent prompt, the Phase B briefing prompt and large-PR synthesis prompt, and the Phase C synthesis prompt) with the block below. The block is canonical here — do not duplicate its text into the prompt files.
+
+````
+## Intuitive mode (also requested)
+
+Under each item in your section, emit a `*Intuition: <≤15 words>.*` italic sub-bullet — a plain analogy or mental-model framing, not a paraphrase of the item. No `file:line` anchors in intuitions (the body carries them).
+
+If your section produces a list of ≥ 8 items, emit ONE grouped intuition blockquote at the end of the section instead of per-item lines:
+
+> *Intuition — <one-phrase grouping principle>:*
+> - *<group label>: <≤12 words>.*
+> - *<group label>: <≤12 words>.*
+
+Never emit intuitions under any `## In a Nutshell` section — it is already a synthesis.
+````
 
 ## Files in this skill
 

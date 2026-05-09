@@ -70,3 +70,5 @@ Do not restate diff content. If there are no genuine hot spots, write "*None —
 ---
 
 *Sections with no content are omitted entirely. Do not pad.*
+
+*Body sections (not `## In a Nutshell`) carry `*Intuition: <≤15 words>.*` italic sub-bullets under each item — italic, no `file:line` anchors. For lists of ≥ 8 items, emit one grouped `> *Intuition — <grouping>:*` blockquote at end of section instead of per-item lines. Plain analogy or mental-model framing; not paraphrase. See SKILL.md "Intuitive block" for the canonical text.*
