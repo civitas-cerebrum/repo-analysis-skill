@@ -1,6 +1,6 @@
 # Phase A — Repo Comprehension Prompts
 
-Phase A dispatches four `Agent` calls in parallel, all with `subagent_type=Explore`. Each prompt below is self-contained: copy it verbatim into the `prompt` field of the corresponding `Agent` invocation, substituting `{{REPO_ROOT}}` with the absolute path of the repo being analysed and `{{SHAPE_NOTE}}` with the shape note produced in SKILL.md step 2.5.
+Phase A dispatches four `Agent` calls in parallel, all with `subagent_type=Explore`. Each prompt below is self-contained: copy it verbatim into the `prompt` field of the corresponding `Agent` invocation, substituting `{{REPO_ROOT}}` with the absolute path of the repo being analysed, `{{SHAPE_NOTE}}` with the shape note produced in SKILL.md step 2.5, and `{{INTUITIVE_BLOCK}}` with the intuitive block from SKILL.md "Intuitive block".
 
 Each agent has a hard size budget. If the agent reports it cannot fit within budget, accept the truncated output and add a `*Coverage note:* <what was skipped>` line — do not retry with a larger budget.
 
@@ -36,6 +36,8 @@ Do NOT include: file-by-file inventories, line counts, code-style critique, reco
 Cite at least one `file:line` anchor per layer or module boundary so a reader can jump in.
 
 Output a markdown section ready to drop under "**Architecture:**" in a larger document. No outer headings.
+
+{{INTUITIVE_BLOCK}}
 
 **Required trailer (the parent strips this; do NOT skip it).** After your section content, append exactly:
 
@@ -77,6 +79,8 @@ Pick flows by frequency / centrality, not novelty. If the repo's primary product
 Do NOT include: surface-level descriptions (covered by User Journeys), architecture-layer commentary (covered by Architecture), or glossary terms (covered by Design Concepts).
 
 Output a markdown section ready to drop under "**Principal logic flows:**" in a larger document. No outer headings.
+
+{{INTUITIVE_BLOCK}}
 
 **Required trailer (the parent strips this; do NOT skip it).** After your section content, append exactly:
 
@@ -124,6 +128,8 @@ Do NOT include internal call traces (covered by Logic Flows). For each entry poi
 
 Output a markdown section ready to drop under "**User journeys:**" in a larger document. No outer headings.
 
+{{INTUITIVE_BLOCK}}
+
 **Required trailer (the parent strips this; do NOT skip it).** After your section content, append exactly:
 
 <files-explored>
@@ -161,6 +167,8 @@ Aim for 6–12 terms. Skip well-known programming concepts (class, function, rep
 If the repo has fewer than 6 non-obvious terms, list only what exists — do not pad.
 
 Output a markdown section ready to drop under "**Design concepts:**" in a larger document. No outer headings.
+
+{{INTUITIVE_BLOCK}}
 
 **Required trailer (the parent strips this; do NOT skip it).** After your section content, append exactly:
 

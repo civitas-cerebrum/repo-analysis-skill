@@ -123,6 +123,8 @@ Then the body. Structure depends on scope:
 
 **Full deep-dive (`deep-dive`):** organise by first-class axis from Phase A. For each axis: 200–400 words covering Purpose, Internals (key seams), Invariants, and a "Where to look" reading list. End with a 200-word "Cross-axis synthesis" naming the recurring patterns and the load-bearing seams across axes.
 
+{{INTUITIVE_BLOCK}}
+
 For both shapes:
 - Read the agent summaries; do not Read source files (the fleet has already done that).
 - Reconcile cross-references: if agent-A's "Open questions" mention symbols owned by agent-B's files, resolve from agent-B's summary.

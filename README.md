@@ -28,6 +28,8 @@ Invoke the skill with one of these `args` strings:
 | `no-cache` (modifier) | Force regeneration of the comprehension artifact. |
 | `out <path>` (modifier) | Also write the report to `<path>`. |
 
+Every body section (not `## In a Nutshell`) carries `*Intuition: …*` italic sub-bullets under each item — a plain analogy or mental-model framing, no `file:line` anchors. Long lists (≥ 8 items) get one grouped intuition blockquote instead. See SKILL.md "Intuitive block" for the full rule.
+
 Modifiers compose: `branch feat/foo no-cache out /tmp/brief.md`.
 
 ## How it works

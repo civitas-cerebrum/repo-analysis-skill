@@ -30,18 +30,27 @@ A hypothetical repo `acme/orders-svc` (Go, hexagonal-ish layout). The PR adds an
 
 **Principal logic flows:**
 - *Place order:* `OrderHandler.Create` → `app.PlaceOrder` → `domain.Order.Validate` → `OrderRepo.Save` → outbox publish (`internal/http/orders.go:42`, `internal/app/place_order.go:18`).
+  - *Intuition: validate, persist, then announce — the canonical create-then-publish path.*
 - *Cancel order:* `OrderHandler.Cancel` → `app.CancelOrder` → `OrderRepo.Update` → outbox publish (`internal/http/orders.go:88`, `internal/app/cancel_order.go:12`).
+  - *Intuition: the symmetric flip — change state, then announce the change.*
 - *Outbox drain:* `OutboxWorker.Tick` → `outbox.Pop` → Kafka publish → `outbox.Ack` (`internal/infra/outbox/worker.go:21`).
+  - *Intuition: the buffered courier — events leave the database via a separate ticker.*
 
 **User journeys:**
 - `POST /orders` — end-user-facing; creates an order and emits `orders.placed` (`internal/http/orders.go:42`).
+  - *Intuition: the front door for new orders.*
 - `POST /orders/:id/cancel` — end-user-facing; transitions to cancelled and emits `orders.cancelled` (`internal/http/orders.go:88`).
+  - *Intuition: the off-ramp for an existing order.*
 - *outbox-drainer* — scheduled cron worker; publishes pending outbox rows (registered at `cmd/orders-svc/main.go:62`).
+  - *Intuition: the cron lung — exhales pending events on each tick.*
 
 **Design concepts:**
 - **Idempotency record** — durable per-request marker that lets retried requests return the original response instead of producing duplicate effects (`internal/infra/idempotency/store.go:8`).
+  - *Intuition: a receipt — present the same key twice, get the same answer twice.*
 - **Outbox** — durable buffer of events written transactionally with state changes; drained asynchronously (`internal/infra/outbox/store.go:14`).
+  - *Intuition: a message bottle in the database — the drainer launches it later.*
 - **Tenant** — every order is scoped by `TenantID`; queries that omit it are forbidden by repo-level lint (`internal/domain/tenant.go:8`).
+  - *Intuition: the namespace — every row knows whose data it belongs to.*
 
 ## PR Summary
 Adds an idempotency key to `POST /orders` so the API gateway can retry without creating duplicate orders.
@@ -50,24 +59,34 @@ Adds an idempotency key to `POST /orders` so the API gateway can retry without c
 - **Idempotency stored in a separate table, not as a unique constraint on `orders`.**
   *Rationale:* `internal/infra/idempotency/store.go:12` uses TTL-based pruning; orders are retained indefinitely.
   *Alternatives considered:* unique partial index on `orders(idempotency_key) WHERE idempotency_key IS NOT NULL` — rejected because it couples retention policies.
+  - *Intuition: orders live forever, idempotency keys expire — different shelf lives need different shelves.*
 
 - **Returns the original response on replay, not 409.**
   *Rationale:* `internal/http/orders.go:51` re-reads and re-renders the original order on cache hit.
   *Alternatives considered:* 409 with a `Location` header — rejected because the gateway treats 409 as a hard failure.
+  - *Intuition: replay the same recording — don't tell the gateway "wrong number".*
 
 ## Connections
 - **Idempotency middleware** → touches flow *Place order* at the transport boundary (`internal/http/orders.go:42`); domain layer is unchanged.
+  - *Intuition: a sticky note on incoming requests — checked before routing.*
 - **Idempotency middleware** → introduces concept **Idempotency record**, orthogonal to existing concept **Outbox**.
+  - *Intuition: separate concern from outbox — request-level dedup, not event-level fanout.*
 
 ## Impact Analysis
 - New table `idempotency_records` (migration `migrations/0042_idempotency.sql`); requires deploy ordering with the schema migrator.
+  - *Intuition: a new row in the migrations folder; deploy order matters.*
 - `POST /orders` response shape unchanged on first call; replay returns the same body — gateway compatibility intact.
+  - *Intuition: clients see no change unless they replay.*
 - Adds a `Idempotency-Key` request header; absence is allowed (treated as no-op).
+  - *Intuition: opt-in for clients — the gateway uses it; older callers don't.*
 - No changes to *Cancel order* or *Outbox drain* flows.
+  - *Intuition: blast radius scoped to the create path; the rest is untouched.*
 
 ## Reviewer Hot Spots
 - `internal/infra/idempotency/store.go:34` — TTL is hard-coded at 24h. Confirm with the author whether 24h is sufficient for the API gateway's retry budget.
+  - *Intuition: a magic number worth a defence — does 24h match the gateway's retry budget?*
 - `internal/http/orders.go:58` — replay returns the cached body verbatim; if the order's state has since changed (e.g., cancelled), the replayed body is stale. Is that acceptable, or should replay re-fetch the current order?
+  - *Intuition: a stale-read trap — replay reflects the original moment, not "now".*
 ````
 
 ## Why this is a "good" briefing
@@ -78,3 +97,4 @@ Adds an idempotency key to `POST /orders` so the API gateway can retry without c
 - Impact lists concrete artefacts (table name, header name, migration file), not "various changes".
 - Reviewer Hot Spots add information beyond the diff (TTL choice, staleness on replay).
 - No padding: Connections is two lines; Hot Spots is two items. The skill did not invent more.
+- *Intuition* lines under each item — plain analogy, no anchors — make the artefact scannable without losing the precise body content beneath.

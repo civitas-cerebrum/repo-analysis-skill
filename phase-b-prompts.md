@@ -49,6 +49,8 @@ Produce these sections, in order, omitting any that have no genuine content:
 
    Quality bar: do not restate diff content. If you cannot identify a genuinely non-obvious spot, write "*None — design intent is evident from the diff and PR description.*" and STOP.
 
+{{INTUITIVE_BLOCK}}
+
 Output rules:
 - Markdown only. No preamble, no closing remarks.
 - Section headings exactly as in output-template.md (`## In a Nutshell`, `## PR Summary`, `## Key Design Decisions`, etc.).
@@ -67,6 +69,8 @@ For diffs with >30 changed files, dispatch parallel `Agent` calls — one per co
 Synthesise the following per-slice design briefings into a single briefing for the whole PR. Follow output-template.md section structure exactly. Deduplicate decisions and impacts across slices. Keep the briefing scaled to PR size — do not produce 4× the content because there were 4 slices. Use <phase-a> as the canonical reference when reconciling connection names that diverge across slices.
 
 Produce a single unified `## In a Nutshell` (3–5 bullets, ≤ 80 words) at the top, written AFTER you finish the body sections — it must summarise the whole PR, not concatenate the per-slice nutshells.
+
+{{INTUITIVE_BLOCK}}
 
 <phase-a>
 {{phase-a artifact}}
