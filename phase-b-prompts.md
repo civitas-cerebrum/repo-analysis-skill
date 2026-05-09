@@ -29,6 +29,8 @@ Given:
 
 Produce these sections, in order, omitting any that have no genuine content:
 
+0. **In a Nutshell** — three to five bullets, ≤ 80 words total. The entire briefing at a glance: **what** changed (one phrase), **why it matters** (cite a Phase A flow / journey / concept by name, not by `file:line`), the single biggest **risk to watch**, and optionally a one-phrase **compatibility** call (`backwards-compatible` / `breaking — <phrase>`). Write this LAST — after sections 1–5 — even though it appears first in the output, because it is a synthesis of them, not a paraphrase of the PR description. Omit entirely for trivial changes (≤ 30 lines diff, single concern). No `file:line` anchors here; the body sections carry them.
+
 1. **PR Summary** — one to two sentences in plain language. Not a re-hash of the diff; the *intent*.
 
 2. **Key Design Decisions** — bulleted. Each item:
@@ -49,7 +51,8 @@ Produce these sections, in order, omitting any that have no genuine content:
 
 Output rules:
 - Markdown only. No preamble, no closing remarks.
-- Section headings exactly as in output-template.md (`## PR Summary`, `## Key Design Decisions`, etc.).
+- Section headings exactly as in output-template.md (`## In a Nutshell`, `## PR Summary`, `## Key Design Decisions`, etc.).
+- In the rendered output, `## In a Nutshell` comes FIRST (immediately after the metadata blockquote and before `## Repo Overview`), even though you write it last.
 - Section count scales to PR size: a 30-line PR may produce 4 short sections; a 1000-line PR may produce all sections in full.
 - Do NOT include a "Repo Overview" section — SKILL.md prepends it from the Phase A artifact.
 ```
@@ -62,6 +65,8 @@ For diffs with >30 changed files, dispatch parallel `Agent` calls — one per co
 
 ```
 Synthesise the following per-slice design briefings into a single briefing for the whole PR. Follow output-template.md section structure exactly. Deduplicate decisions and impacts across slices. Keep the briefing scaled to PR size — do not produce 4× the content because there were 4 slices. Use <phase-a> as the canonical reference when reconciling connection names that diverge across slices.
+
+Produce a single unified `## In a Nutshell` (3–5 bullets, ≤ 80 words) at the top, written AFTER you finish the body sections — it must summarise the whole PR, not concatenate the per-slice nutshells.
 
 <phase-a>
 {{phase-a artifact}}

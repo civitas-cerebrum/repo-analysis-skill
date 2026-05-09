@@ -35,7 +35,7 @@ Modifiers compose: `branch feat/foo no-cache out /tmp/brief.md`.
 Two phases:
 
 1. **Phase A — Repo comprehension** runs four parallel `Explore` subagents (architecture / flows / journeys / design concepts) and writes the result to `.claude/repo-analysis/<base-sha>.md`. Cached and reused across PRs against the same base.
-2. **Phase B — PR briefing** consumes the Phase A artifact plus the PR diff and produces the briefing (PR summary, key design decisions, connections, impact, reviewer hot spots).
+2. **Phase B — PR briefing** consumes the Phase A artifact plus the PR diff and produces the briefing (in a nutshell, PR summary, key design decisions, connections, impact, reviewer hot spots).
 
 ## Design and rationale
 
